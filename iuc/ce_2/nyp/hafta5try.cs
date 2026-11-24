@@ -102,6 +102,7 @@ class Program
             report += $"{employee.Name} - {employee.Department} - {employee.CalculateSalary()} TL" + Environment.NewLine;
         }
         File.WriteAllText("salary_report.txt", report);
+        File.WriteAllText("salary_report.txt", report);
 
 
         string fileContent = File.ReadAllText("salary_report.txt");
