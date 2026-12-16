@@ -149,6 +149,37 @@ class Graph:
         print(f"Toplam mesafe: {dist[hedef]} m")
         return rota, dist[hedef]         
 
+    def kritik_nokta_analizi(self, nokta):
+        if nokta not in self.adj:
+            print(f"Hata: {nokta} sistemde yok.")
+            return
+
+        # 1) Geçici bir graph oluştur: nokta ve ona bağlı yollar HARİÇ
+        gecici = Graph()
+        for n in self.adj:
+            if n != nokta:
+                gecici.adj[n] = [(k, m) for (k, m) in self.adj[n] if k != nokta]
+
+        print(f"{nokta} devre dışı bırakıldı.")
+        if not gecici.adj:
+            print("Analiz edilecek başka nokta yok.")
+            return
+
+        # 2) Kalan graph'ta herhangi bir noktadan BFS yap
+        ilk_nokta = list(gecici.adj)[0]
+        ulasilan = gecici.bfs(ilk_nokta)
+
+        # 3) BFS'in ulaşamadığı noktalar koptu demektir
+        kopanlar = [n for n in gecici.adj if n not in ulasilan]
+
+        if not kopanlar:
+            print("Sonuç:")
+            print("Tüm kampüs noktaları hâlâ birbirine ulaşabilmektedir.")
+        else:
+            print("UYARI:")
+            for n in kopanlar:
+                print(f"{n} kampüs ağının geri kalanından koptu.")
+
 def baslangic_verilerini_yukle(g):
     noktalar = ["Ana Giriş", "Kütüphane", "Yemekhane", "Bilgisayar Mühendisliği",
                 "Sağlık Merkezi", "Spor Salonu"]
@@ -202,6 +233,7 @@ def menu_yazdir():
     print("6 - DFS ile kampüsü tara")
     print("7 - İki nokta arasında ulaşım kontrolü")
     print("8 - En kısa yolu bul")
+    print("9 - Kritik nokta analizi (Bonus)")
     print("0 - Çıkış")
 
 def main():
@@ -255,6 +287,10 @@ def main():
             b = metin_al("Başlangıç: ")
             h = metin_al("Hedef: ")
             g.shortest_path(b, h)
+
+        elif secim == "9":
+            nokta = metin_al("Devre dışı bırakılacak nokta: ")
+            g.kritik_nokta_analizi(nokta)
 
         elif secim == "0":
             print("Programdan çıkılıyor...")
