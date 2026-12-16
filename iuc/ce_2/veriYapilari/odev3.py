@@ -77,6 +77,22 @@ class Graph:
                     kuyruk.append(komsu)
         return sira
 
+    def dfs(self, baslangic):
+        if baslangic not in self.adj:
+            print(f"Hata: {baslangic} sistemde yok.")
+            return []
+        ziyaret_edildi = set()
+        sira = []
+        self._dfs_yardimci(baslangic, ziyaret_edildi, sira)
+        return sira
+
+    def _dfs_yardimci(self, u, ziyaret_edildi, sira):
+        ziyaret_edildi.add(u)
+        sira.append(u)
+        for komsu, mesafe in self.adj[u]:
+            if komsu not in ziyaret_edildi:
+                self._dfs_yardimci(komsu, ziyaret_edildi, sira)
+
 def baslangic_verilerini_yukle(g):
     noktalar = ["Ana Giriş", "Kütüphane", "Yemekhane", "Bilgisayar Mühendisliği",
                 "Sağlık Merkezi", "Spor Salonu"]
@@ -105,3 +121,9 @@ for n in g.bfs("Ana Giriş"):
     print(n)
 
 print(g.bfs("Olmayan Yer"))   # hata testi
+
+print("DFS:")
+for n in g.dfs("Bilgisayar Mühendisliği"):
+    print(n)
+
+print(g.dfs("Olmayan Yer"))
