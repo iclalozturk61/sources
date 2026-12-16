@@ -1,3 +1,5 @@
+from collections import deque
+
 class Graph:
     def __init__(self):
         self.adj = {}
@@ -57,22 +59,49 @@ class Graph:
             for komsu, mesafe in komsular:
                 print(f"  {komsu} ({mesafe} m)")
 
+    def bfs(self, baslangic):
+        if baslangic not in self.adj:
+            print(f"Hata: {baslangic} sistemde yok.")
+            return []
+        
+        ziyaret_edildi = {baslangic}
+        kuyruk = deque([baslangic])
+        sira = []
+
+        while kuyruk:
+            u = kuyruk.popleft()
+            sira.append(u)
+            for komsu, mesafe in self.adj[u]:
+                if komsu not in ziyaret_edildi:
+                    ziyaret_edildi.add(komsu)
+                    kuyruk.append(komsu)
+        return sira
+
+def baslangic_verilerini_yukle(g):
+    noktalar = ["Ana Giriş", "Kütüphane", "Yemekhane", "Bilgisayar Mühendisliği",
+                "Sağlık Merkezi", "Spor Salonu"]
+    for n in noktalar:
+        g.add_vertex(n)
+
+    yollar = [
+        ("Ana Giriş", "Kütüphane", 300),
+        ("Ana Giriş", "Yemekhane", 250),
+        ("Kütüphane", "Bilgisayar Mühendisliği", 120),
+        ("Kütüphane", "Sağlık Merkezi", 250),
+        ("Yemekhane", "Sağlık Merkezi", 130),
+        ("Yemekhane", "Bilgisayar Mühendisliği", 180),
+        ("Sağlık Merkezi", "Spor Salonu", 200),
+        ("Spor Salonu", "Bilgisayar Mühendisliği", 400),
+    ]
+
+    for u,v,m in yollar:
+        g.add_edge(u,v,m)
 
 g = Graph()
-for n in ["Ana Giriş", "Kütüphane", "Yemekhane", "Bilgisayar Mühendisliği", "Sağlık Merkezi", "Spor Salonu"]:
-    g.add_vertex(n)
+baslangic_verilerini_yukle(g)
 
-g.add_edge("Ana Giriş", "Kütüphane", 300)
-g.add_edge("Ana Giriş", "Yemekhane", 250)
-g.add_edge("Kütüphane", "Bilgisayar Mühendisliği", 120)
-g.add_edge("Kütüphane", "Sağlık Merkezi", 250)
-g.add_edge("Yemekhane", "Sağlık Merkezi", 130)
-g.add_edge("Yemekhane", "Bilgisayar Mühendisliği", 180)
-g.add_edge("Sağlık Merkezi", "Spor Salonu", 200)
-g.add_edge("Spor Salonu", "Bilgisayar Mühendisliği", 400)
+print("BFS:")
+for n in g.bfs("Ana Giriş"):
+    print(n)
 
-g.display_graph()
-
-g.add_vertex("Kütüphane")                    # zaten var
-g.add_edge("Kütüphane", "X", 5)              # X yok
-g.add_edge("Ana Giriş", "Spor Salonu", -3) 
+print(g.bfs("Olmayan Yer"))   # hata testi
