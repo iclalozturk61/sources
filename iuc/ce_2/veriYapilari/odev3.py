@@ -10,6 +10,7 @@ class Graph:
             print(f"{nokta} zaten sistemde mevcut")
             return False
         self.adj[nokta] = [] #sözlük > liste > tuple
+        print(f"{nokta} sisteme eklendi.")      # ← bu satırı ekle
         return True
 
     def has_edge(self, u, v):
@@ -54,7 +55,7 @@ class Graph:
             print("Kampüs ağında hiç nokta yok.")
             return
         for nokta, komsular in self.adj.items():
-            print(f"{nokta:}")
+            print(f"{nokta}:")
             if not komsular:
                 print(" baglantı yok")
             for komsu, mesafe in komsular:
@@ -297,7 +298,7 @@ def main():
             break
 
         else:
-            print("Geçersiz seçim! Lütfen 0-8 arasında bir sayı girin.")
+            print("Geçersiz seçim! Lütfen 0-9 arasında bir sayı girin.")
 
 
 if __name__ == "__main__":
