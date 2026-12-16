@@ -1,4 +1,5 @@
 from collections import deque
+import heapq
 
 class Graph:
     def __init__(self):
@@ -103,7 +104,50 @@ class Graph:
             return True
         else:
             print("Bu iki nokta arasında ulaşılabilir bir güzergâh bulunmamaktadır.")
-            return False            
+            return False   
+    
+    def shortest_path(self, baslangic, hedef):
+        if baslangic not in self.adj or hedef not in self.adj:
+            print("Hata: Noktalardan en az biri sistemde yok.")
+            return None, None
+
+        dist = {n: float('inf') for n in self.adj}   # herkes ∞
+        prev = {n: None for n in self.adj}           # kimse nereden geldiğini bilmiyor
+        dist[baslangic] = 0
+        pq = [(0, baslangic)]                         # (mesafe, nokta)
+        kesinlesen = set()
+
+        while pq:
+            d, u = heapq.heappop(pq)       # mesafesi EN KÜÇÜK olanı çıkar
+            if u in kesinlesen:            # daha önce kesinleştiyse atla
+                continue
+            kesinlesen.add(u)
+            if u == hedef:                 # hedef kesinleşti, daha fazla aramaya gerek yok
+                break
+
+            for komsu, mesafe in self.adj[u]:
+                yeni = d + mesafe          # u üzerinden komşuya gidersek toplam mesafe
+                if yeni < dist[komsu]:     # daha kısa bir yol bulduk mu?
+                    dist[komsu] = yeni
+                    prev[komsu] = u
+                    heapq.heappush(pq, (yeni, komsu))
+
+        if dist[hedef] == float('inf'):
+            print("Bu iki nokta arasında ulaşılabilir bir güzergâh bulunmamaktadır.")
+            return None, None
+
+        # rotayı hedeften geriye doğru takip et
+        rota = []
+        n = hedef
+        while n is not None:
+            rota.append(n)
+            n = prev[n]
+        rota.reverse()                     # ters çevir: baştan sona
+
+        print("En kısa rota:")
+        print(" -> ".join(rota))
+        print(f"Toplam mesafe: {dist[hedef]} m")
+        return rota, dist[hedef]         
 
 def baslangic_verilerini_yukle(g):
     noktalar = ["Ana Giriş", "Kütüphane", "Yemekhane", "Bilgisayar Mühendisliği",
@@ -146,3 +190,13 @@ g.add_vertex("Test Noktası")                    # hiç yolu olmayan nokta
 g.is_reachable("Ana Giriş", "Test Noktası")     # ulaşım yok
 
 g.is_reachable("Olmayan Yer", "Ana Giriş")      # hata
+
+print("\n--- En kısa yol ---")
+g.shortest_path("Sağlık Merkezi", "Bilgisayar Mühendisliği")
+
+print("\n--- Yol kapatıldıktan sonra ---")
+g.remove_edge("Sağlık Merkezi", "Yemekhane")
+g.shortest_path("Sağlık Merkezi", "Bilgisayar Mühendisliği")
+
+print()
+g.shortest_path("Ana Giriş", "Test Noktası")   # ulaşım yok
