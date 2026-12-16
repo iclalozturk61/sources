@@ -169,34 +169,100 @@ def baslangic_verilerini_yukle(g):
     for u,v,m in yollar:
         g.add_edge(u,v,m)
 
-g = Graph()
-baslangic_verilerini_yukle(g)
+def metin_al(soru):
+    while True:
+        cevap = input(soru).strip()
+        if cevap != "":
+            return cevap
+        print("Boş giriş yapılamaz, tekrar deneyin.")
 
-print("BFS:")
-for n in g.bfs("Ana Giriş"):
-    print(n)
 
-print(g.bfs("Olmayan Yer"))   # hata testi
+def mesafe_al(soru):
+    while True:
+        cevap = input(soru).strip()
+        try:
+            mesafe = int(cevap)
+        except ValueError:
+            print("Geçersiz mesafe! Lütfen tam sayı girin (örn: 120).")
+            continue
+        if mesafe <= 0:
+            print("Mesafe pozitif olmalıdır.")
+            continue
+        return mesafe
 
-print("DFS:")
-for n in g.dfs("Bilgisayar Mühendisliği"):
-    print(n)
+def menu_yazdir():
+    print("\n========================================")
+    print("   KAMPÜS ACİL DURUM ULAŞIM SİSTEMİ")
+    print("========================================")
+    print("1 - Kampüs noktası ekle")
+    print("2 - Yol ekle")
+    print("3 - Yol kapat")
+    print("4 - Kampüs ağını göster")
+    print("5 - BFS ile kampüsü tara")
+    print("6 - DFS ile kampüsü tara")
+    print("7 - İki nokta arasında ulaşım kontrolü")
+    print("8 - En kısa yolu bul")
+    print("0 - Çıkış")
 
-print(g.dfs("Olmayan Yer"))
+def main():
+    g = Graph()
+    baslangic_verilerini_yukle(g)
 
-g.is_reachable("Bilgisayar Mühendisliği", "Spor Salonu")   # mümkün
+    while True:
+        menu_yazdir()
+        secim = input("Seçiminiz: ").strip()
 
-g.add_vertex("Test Noktası")                    # hiç yolu olmayan nokta
-g.is_reachable("Ana Giriş", "Test Noktası")     # ulaşım yok
+        if secim == "1":
+            nokta = metin_al("Nokta adı: ")
+            g.add_vertex(nokta)
 
-g.is_reachable("Olmayan Yer", "Ana Giriş")      # hata
+        elif secim == "2":
+            u = metin_al("Başlangıç: ")
+            v = metin_al("Bitiş: ")
+            m = mesafe_al("Mesafe: ")
+            g.add_edge(u, v, m)
 
-print("\n--- En kısa yol ---")
-g.shortest_path("Sağlık Merkezi", "Bilgisayar Mühendisliği")
+        elif secim == "3":
+            u = metin_al("Birinci nokta: ")
+            v = metin_al("İkinci nokta: ")
+            g.remove_edge(u, v)
 
-print("\n--- Yol kapatıldıktan sonra ---")
-g.remove_edge("Sağlık Merkezi", "Yemekhane")
-g.shortest_path("Sağlık Merkezi", "Bilgisayar Mühendisliği")
+        elif secim == "4":
+            g.display_graph()
 
-print()
-g.shortest_path("Ana Giriş", "Test Noktası")   # ulaşım yok
+        elif secim == "5":
+            b = metin_al("Başlangıç noktası: ")
+            sonuc = g.bfs(b)
+            if sonuc:
+                print("BFS:")
+                for n in sonuc:
+                    print(n)
+
+        elif secim == "6":
+            b = metin_al("Başlangıç noktası: ")
+            sonuc = g.dfs(b)
+            if sonuc:
+                print("DFS:")
+                for n in sonuc:
+                    print(n)
+
+        elif secim == "7":
+            b = metin_al("Başlangıç: ")
+            h = metin_al("Hedef: ")
+            g.is_reachable(b, h)
+
+        elif secim == "8":
+            b = metin_al("Başlangıç: ")
+            h = metin_al("Hedef: ")
+            g.shortest_path(b, h)
+
+        elif secim == "0":
+            print("Programdan çıkılıyor...")
+            break
+
+        else:
+            print("Geçersiz seçim! Lütfen 0-8 arasında bir sayı girin.")
+
+
+if __name__ == "__main__":
+    main()
