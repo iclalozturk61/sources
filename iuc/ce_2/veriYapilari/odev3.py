@@ -93,6 +93,18 @@ class Graph:
             if komsu not in ziyaret_edildi:
                 self._dfs_yardimci(komsu, ziyaret_edildi, sira)
 
+    def is_reachable(self, baslangic, hedef):
+        if baslangic not in self.adj or hedef not in self.adj:
+            print("Hata: Noktalardan en az biri sistemde yok.")
+            return False
+
+        if hedef in self.bfs(baslangic):
+            print(f"{baslangic} ile {hedef} arasında ulaşım mümkündür.")
+            return True
+        else:
+            print("Bu iki nokta arasında ulaşılabilir bir güzergâh bulunmamaktadır.")
+            return False            
+
 def baslangic_verilerini_yukle(g):
     noktalar = ["Ana Giriş", "Kütüphane", "Yemekhane", "Bilgisayar Mühendisliği",
                 "Sağlık Merkezi", "Spor Salonu"]
@@ -127,3 +139,10 @@ for n in g.dfs("Bilgisayar Mühendisliği"):
     print(n)
 
 print(g.dfs("Olmayan Yer"))
+
+g.is_reachable("Bilgisayar Mühendisliği", "Spor Salonu")   # mümkün
+
+g.add_vertex("Test Noktası")                    # hiç yolu olmayan nokta
+g.is_reachable("Ana Giriş", "Test Noktası")     # ulaşım yok
+
+g.is_reachable("Olmayan Yer", "Ana Giriş")      # hata
